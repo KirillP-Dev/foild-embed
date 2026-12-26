@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Foild for your website</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#cfcbd6, #4a4553); --box: light-dark(#f4f2f7, #221f28); }
+  body { max-width: 60rem; margin: 3rem auto; padding: 0 1.5rem; font: 16px/1.5 system-ui, sans-serif; }
+  h1 { margin: 0 0 0.25rem; font-size: 1.6rem; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2.5rem 4rem; margin: 2rem 0 3rem; align-items: start; }
+  label, .code { display: block; margin-bottom: 1.25rem; }
+  label span, .code span { font-weight: 600; }
+  input, select, textarea { box-sizing: border-box; width: 100%; margin-top: 0.25rem; padding: 0.5rem 0.6rem; font: inherit;
+    color: inherit; background: var(--box); border: 1px solid var(--line); border-radius: 6px; }
+  .check input { width: auto; margin: 0 0.4rem 0 0; }
+  textarea { height: 7.5rem; font: 13px/1.5 ui-monospace, monospace; resize: vertical; }
+  .code div { display: flex; justify-content: space-between; align-items: end; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  button { padding: 0.25rem 0.8rem; font: inherit; }
+  #preview { padding: 1rem; }
+  #problem { margin: -0.75rem 0 1.25rem; }
+  footer { font-size: 0.85rem; opacity: 0.8; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } #preview { justify-self: center; } }
+</style>
+<script src="foild.js"></script>
+</head>
+<body>
+<h1>Foild for your website</h1>
+<div>Pick a card, then copy its code into your page.</div>
+<main>
+  <form>
+    <label><span>Card</span><input id="card" value="https://scryfall.com/card/ltc/357" placeholder="Link to the card on Scryfall, or fdn/391" spellcheck="false"></label>
+    <p id="problem" role="status" hidden>Scryfall doesn't have this card. Check the link.</p>
+    <div class="row">
+      <label><span>Foil</span><select id="foil"></select></label>
+      <label><span>Width in pixels</span><input id="width" type="number" min="80" max="672" value="300"></label>
+    </div>
+    <label class="check"><input id="autoload" type="checkbox"> Load the card at once, without a button</label>
+    <label class="check"><input id="switch" type="checkbox"> Let visitors switch between foil and nonfoil</label>
+    <div class="code"><div><span>Code</span><button type="button">Copy</button></div><textarea id="tag" readonly aria-label="Code"></textarea></div>
+    <div class="code"><div><span>For sites that don't allow scripts</span><button type="button">Copy</button></div><textarea id="frame" readonly aria-label="Code without scripts"></textarea></div>
+  </form>
+  <div id="preview"></div>
+</main>
+<footer>
+  <p>Foild is free for noncommercial use. <a href="https://github.com/KirillP-Dev/foild-embed">Source and license</a></p>
+  <p>Foild is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card pictures come from <a href="https://scryfall.com">Scryfall</a>, which doesn't make or endorse Foild either.</p>
+</footer>
+<script>
+  const [card, foil, width, autoload, switching, tag, frame, problem, preview] =
+    ["card", "foil", "width", "autoload", "switch", "tag", "frame", "problem", "preview"].map((id) => document.getElementById(id));
+  const link = (path) => new URL(path, location.href).href;
+  const quoted = (text) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  let shown;
+
+  function write() {
+    const size = Math.round(Math.min(Math.max(width.value || 300, width.min), width.max)), name = shown.cardName ?? "";
+    shown.style.width = `${size}px`;
+    const options = {
+      card: shown.printing,
+      ...(foil.selectedIndex > 0 && { foil: foil.value }),
+      ...(switching.checked && { switch: "" }),
+      ...(autoload.checked && { autoload: "" }),
+    };
+    const attributes = Object.entries(options).map(([option, value]) => (value ? `${option}="${quoted(value)}"` : option)).join(" ");
+    tag.value = `<script src="${link("foild.js")}" async><\/script>\n` +
+      `<foild-card ${attributes} style="width: ${size}px">${quoted(name)}</foild-card>`;
+    const address = `${link("card.html")}?${new URLSearchParams({ ...options, name })}`;
+    const height = (size + (switching.checked ? 30 : 18)) / 0.61;
+    frame.value = `<iframe src="${quoted(address)}" title="Foil card" width="${Math.ceil(size / 0.8)}" height="${Math.ceil(height)}" ` +
+      `style="border: 0" loading="lazy"></iframe>`;
+  }
+
+  function showCard() {
+    foil.replaceChildren();
+    problem.hidden = true;
+    shown = document.createElement("foild-card");
+    shown.setAttribute("autoload", "");
+    shown.toggleAttribute("switch", switching.checked);
+    shown.setAttribute("card", card.value);
+    preview.replaceChildren(shown);
+    write();
+  }
+
+  preview.addEventListener("foild-card", () => {
+    if (!foil.length) foil.replaceChildren(...shown.treatments.map((label) => new Option(label)));
+    write();
+  });
+  preview.addEventListener("foild-missing", () => { problem.hidden = false; });
+  card.addEventListener("change", showCard);
+  width.addEventListener("input", write);
+  autoload.addEventListener("change", write);
+  switching.addEventListener("change", () => {
+    shown.toggleAttribute("switch", switching.checked);
+    write();
+  });
+  foil.addEventListener("change", () => {
+    shown.setAttribute("foil", foil.value);
+    write();
+  });
+  document.querySelector("form").addEventListener("submit", (event) => event.preventDefault());
+  for (const button of document.querySelectorAll("button")) {
+    button.addEventListener("click", async () => {
+      const code = button.closest(".code").querySelector("textarea");
+      code.select();
+      await navigator.clipboard.writeText(code.value);
+      button.textContent = "Copied";
+      setTimeout(() => { button.textContent = "Copy"; }, 1500);
+    });
+  }
+  showCard();
+</script>
+</body>
+</html>

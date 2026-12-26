@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Foild</title>
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; background: transparent; color: #808080; --foild-credit: 0.9; }
+  body { display: grid; place-items: center; }
+  /* A leaning card needs some room around it. The page that writes the code, index.html, has the same numbers. */
+  foild-card { width: min(80vw, 61vh - 18px); }
+  foild-card[switch] { width: min(80vw, 61vh - 30px); }
+</style>
+<script src="foild.js"></script>
+</head>
+<body>
+<script>
+  const card = document.createElement("foild-card");
+  for (const [name, value] of new URLSearchParams(location.search)) {
+    if (["card", "foil", "side", "switch", "autoload"].includes(name)) card.setAttribute(name, value);
+    if (name === "name") card.textContent = value;
+  }
+  document.body.append(card);
+</script>
+</body>
+</html>
