@@ -410,32 +410,52 @@ vec4 ripple(vec2 mm) {
     return vec4(tinted(color), clamp(line * (1.0 + uStrength), 0.0, 1.0));
 }
 
-// Broken glass: every shard is flat and faces its own way.
-vec3 fracture(vec2 mm, vec2 slope) {
-    vec2 g = onSheet(mm) / 4.2, id = floor(g), owner = id;
-    float near = 9.0, second = 9.0;
+// Broken glass: small pointed shards with a few round chips between them. Each is flat and faces its own way, so most are
+// grey, dark or light, and some flash in one colour. Matched to photos of real fracture foils.
+vec3 fracture(vec2 mm) {
+    const float CELL = 2.8, CHIPS = 3.4;
+    vec2 at = onSheet(mm), g = at / CELL, id = floor(g), shard = id, middle = g;
+    float near = 9.0;
     for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-        vec2 c = id + vec2(x, y);
-        float d = length((g - c - vec2(hash(c), hash(c + 31.0))) * vec2(1.0, 0.8));
-        if (d < near) { second = near; near = d; owner = c; } else if (d < second) second = d;
+        vec2 c = id + vec2(x, y), p = c + vec2(hash(c), hash(c + 31.0));
+        float d = length(g - p);
+        if (d < near) { near = d; shard = c; middle = p; }
     }
-    float r1 = hash(owner + 71.0), r2 = hash(owner + 13.0);
-    float turn = r1 + dot(tilt, vec2(0.6 + r2, -1.4 + r2)) + 0.012 * dot(inLight(mm), vec2(r2, r1));
-    float edge = 1.0 - smoothstep(0.02, 0.07, second - near);
-    vec3 tint = mix(vec3(1.0), 0.3 + 1.25 * rainbow(turn + r2), 0.7);
-    return tint * (0.50 + 1.7 * glint(turn, 2.5)) * (0.75 + 0.5 * lamp(mm, slope, 0.5)) + 0.35 * edge;
+    // Cuts from side to side make the pieces pointed.
+    vec2 owner = shard;
+    for (int i = 0; i < 3; i++) {
+        float n = float(i), a = 1.05 * (n + hash(owner + 7.0 * n + 3.0));
+        float across = dot(g - middle, vec2(cos(a), sin(a))) + 0.30 * (hash(owner + 11.0 * n + 5.0) - 0.5);
+        shard += step(0.0, across) * vec2(37.0 + 20.0 * n, 91.0 - 13.0 * n);
+    }
+    vec2 h = at / CHIPS + 0.37, chip = floor(h);
+    float r = hash(chip + 401.0);
+    vec2 place = 0.2 + 0.6 * vec2(hash(chip + 419.0), hash(chip + 433.0));
+    if (length(h - chip - place) * CHIPS < mix(0.30, 0.62, fract(r * 7.0)) && r < 0.6) shard = chip + 701.0;
+
+    float r1 = hash(shard + 71.0), r2 = hash(shard + 13.0), r3 = hash(shard + 47.0);
+    vec2 lean = vec2(cos(6.28318 * r1), sin(6.28318 * r1));
+    float flash = smoothstep(0.80, 0.98, glint(r2 + 1.3 * dot(tilt, lean) + 0.006 * dot(inLight(mm), lean), 1.0));
+    // Neighbours are much alike in colour, and the whole card runs through the rainbow.
+    vec3 color = 0.15 + 1.1 * rainbow(0.30 * r3 + 0.9 * dot(fromMiddle(mm), vec2(0.35, 0.94)) + dot(tilt, vec2(0.7, -0.6)));
+    return vec3(mix(0.50, 1.12, r3)) + flash * color * (0.55 + 0.55 * lamp(mm, vec2(0.0), 0.5));
 }
 
 // Where a rainbow over the whole card is read. The Size slider stretches it.
 vec2 onRainbow(vec2 mm, vec2 slope) { return turned(mm - CARD_MM * 0.5) / (1.0 + uSize) + CARD_MM * 0.5 + slope * 60.0; }
 
-// Two rainbow layers that slide against each other.
-vec3 doubleRainbow(vec2 mm, vec2 slope) {
-    vec2 at = onRainbow(mm, slope);
-    float a = dot(at, vec2(0.016, 0.011)) + dot(tilt, vec2(1.3, -1.0));
-    float b = dot(at, vec2(-0.012, 0.019)) + dot(tilt, vec2(-0.8, -1.3)) + 0.2 * noise(mm * 0.05);
-    vec3 color = 0.30 + 1.15 * rainbow(a) * (0.35 + 0.9 * rainbow(b));
-    return color * (0.75 + 1.25 * lamp(mm, slope, 0.42));
+// Two narrow, nearly upright bands half a card apart. Each runs through the rainbow along its length, and the card is
+// quiet between them. Matched to photos of a real Phyrexian Revoker and Foundry Inspector. The last value is how much of
+// the light is a band.
+vec4 doubleRainbow(vec2 mm) {
+    const float APART = 33.0;
+    vec2 at = turned(mm - CARD_MM * 0.5) / (1.0 + uSize);
+    float x = at.x + (0.12 + 0.12 * tilt.x) * at.y + 1.5 * (noise(mm * 0.06) - 0.5) + dot(tilt, vec2(36.0, -14.0));
+    float d = centred(x, APART), which = mod(floor(x / APART + 0.5), 2.0);
+    float width = 4.0 * (1.0 + uWidth);
+    float band = 0.9 * exp(-d * d / (width * width)) + 0.12 * exp(-d * d / (6.0 * width * width));
+    vec3 color = 0.04 + 1.25 * pow(rainbow(0.30 + 0.0125 * at.y + 0.35 * which + 0.018 * d - 0.5 * tilt.y), vec3(1.15));
+    return vec4(tinted(color), clamp(band * (0.94 + 0.12 * noise(mm * 7.0)) * (1.0 + uStrength), 0.0, 1.0));
 }
 
 // Like traditional foil, with stronger colours.
@@ -681,7 +701,7 @@ void main() {
         }
 
         vec3 light;
-        bool streaked = uFoil == SURGE || uFoil == RIPPLE || uFoil == TEXTURED;
+        bool streaked = uFoil == SURGE || uFoil == RIPPLE || uFoil == TEXTURED || uFoil == DOUBLE_RAINBOW;
         vec4 streaks = vec4(0.0);
         // What the foil under clear varnish throws back.
         vec3 under = vec3(0.0);
@@ -689,7 +709,8 @@ void main() {
             case SURGE:
             case RIPPLE:
             case TEXTURED:
-                streaks = uFoil == SURGE ? surge(mm) : uFoil == RIPPLE ? ripple(mm) : textured(mm, map.gb * 2.0 - 1.0);
+            case DOUBLE_RAINBOW:
+                streaks = uFoil == SURGE ? surge(mm) : uFoil == RIPPLE ? ripple(mm) : uFoil == DOUBLE_RAINBOW ? doubleRainbow(mm) : textured(mm, map.gb * 2.0 - 1.0);
                 light = mix(vec3(0.74), 1.45 * streaks.rgb, 0.85 * streaks.a);
                 break;
             case GALAXY: light = galaxy(mm, slope); break;
@@ -699,8 +720,11 @@ void main() {
             case STEP_AND_COMPLEAT: light = stepAndCompleat(mm, slope); break;
             case HALO: light = calm(halo(mm, slope), 0.60, mm); break;
             case CONFETTI: light = calm(confetti(mm, slope), 0.36, mm); break;
-            case FRACTURE: light = calm(fracture(mm, slope), 0.45, mm); break;
-            case DOUBLE_RAINBOW: light = calm(doubleRainbow(mm, slope), 0.55, mm); break;
+            case FRACTURE:
+                light = fracture(mm);
+                // Light and colourful ink hides most of the colour of the shards and evens them out.
+                light = mix(light, vec3(0.60 * luma(light) + 0.40), 0.65 * smoothstep(0.08, 0.30, vividness(color)) * smoothstep(0.15, 0.45, luma(color)));
+                break;
             case RAINBOW: light = calm(vivid(mm, slope), 0.50, mm); break;
             case MANA: light = grainySilver(mm, slope); break;
             case FIRST_PLACE: light = calm(gold(mm, slope), 0.70, mm); break;
@@ -741,7 +765,7 @@ void main() {
             lit = lit * (1.0 + 0.9 * beam) + 0.85 * beam;
         }
         // Streaks, rings and beams are bright enough to show over dark ink.
-        if (streaked) lit += (uFoil == SURGE ? 0.42 : uFoil == TEXTURED ? mix(0.18, 0.42, grey) : mix(1.20, 0.45, grey)) * streaks.a * streaks.rgb;
+        if (streaked) lit += (uFoil == SURGE || uFoil == DOUBLE_RAINBOW ? 0.42 : uFoil == TEXTURED ? mix(0.18, 0.42, grey) : mix(1.20, 0.45, grey)) * streaks.a * streaks.rgb;
         if (uFoil == EMBOSSED) {
             under = 0.35 * max(light - QUIET, 0.0);
             // The large logo reflects by itself, also where the print under it is dark.
@@ -749,6 +773,7 @@ void main() {
         }
         // The shards are mirrors, brighter than any foil under ink.
         if (uFoil == FACET) lit += 0.30 * inShard * max(light - 0.9, 0.0);
+        if (uFoil == FRACTURE) lit += 0.30 * max(light - 1.0, 0.0);
         // Confetti flakes flash over dark ink too, such as the text box of borderless cards.
         if (uFoil == CONFETTI) lit += 0.30 * max(light - QUIET, 0.0) + 0.05 * light;
         lit = clipped(lit);
