@@ -31,7 +31,7 @@ const int CONFETTI = 10, RIPPLE = 11, FRACTURE = 12, DOUBLE_RAINBOW = 13, RAINBO
 const int TEXTURED = 15, GILDED = 16, NEON_INK = 17, MANA = 18, FIRST_PLACE = 19;
 const int DRAGONSCALE = 20, RAISED = 21, SPOTS = 22, METALLIC_LINES = 23, EMBOSSED = 24;
 const int INVISIBLE_INK = 25, COSMIC = 26, SINGULARITY = 27, FACET = 28, GOLD = 29;
-const int DAZZLE = 30, VAULT = 31, METAL_CARD = 32;
+const int DAZZLE = 30, VAULT = 31, METAL_CARD = 32, AMPERSAND = 33;
 
 const vec2 CARD_MM = vec2(63.0, 88.0);
 const vec2 CARD_PIXELS = vec2(672.0, 936.0);
@@ -441,6 +441,22 @@ vec3 fracture(vec2 mm) {
     return vec3(mix(0.50, 1.12, r3)) + flash * color * (0.55 + 0.55 * lamp(mm, vec2(0.0), 0.5));
 }
 
+// Broken glass in larger pieces, for logos: every shard is flat and faces its own way.
+vec3 brokenGlass(vec2 mm, vec2 slope) {
+    vec2 g = onSheet(mm) / 4.2, id = floor(g), owner = id;
+    float near = 9.0, second = 9.0;
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+        vec2 c = id + vec2(x, y);
+        float d = length((g - c - vec2(hash(c), hash(c + 31.0))) * vec2(1.0, 0.8));
+        if (d < near) { second = near; near = d; owner = c; } else if (d < second) second = d;
+    }
+    float r1 = hash(owner + 71.0), r2 = hash(owner + 13.0);
+    float turn = r1 + dot(tilt, vec2(0.6 + r2, -1.4 + r2)) + 0.012 * dot(inLight(mm), vec2(r2, r1));
+    float edge = 1.0 - smoothstep(0.02, 0.07, second - near);
+    vec3 tint = mix(vec3(1.0), 0.3 + 1.25 * rainbow(turn + r2), 0.45);
+    return tint * (0.55 + 1.0 * glint(turn, 2.5)) * (0.75 + 0.5 * lamp(mm, slope, 0.5)) + 0.20 * edge;
+}
+
 // Where a rainbow over the whole card is read. The Size slider stretches it.
 vec2 onRainbow(vec2 mm, vec2 slope) { return turned(mm - CARD_MM * 0.5) / (1.0 + uSize) + CARD_MM * 0.5 + slope * 60.0; }
 
@@ -725,6 +741,7 @@ void main() {
                 // Light and colourful ink hides most of the colour of the shards and evens them out.
                 light = mix(light, vec3(0.60 * luma(light) + 0.40), 0.65 * smoothstep(0.08, 0.30, vividness(color)) * smoothstep(0.15, 0.45, luma(color)));
                 break;
+            case EMBOSSED: light = calm(brokenGlass(mm, slope), 0.45, mm); break;
             case RAINBOW: light = calm(vivid(mm, slope), 0.50, mm); break;
             case MANA: light = grainySilver(mm, slope); break;
             case FIRST_PLACE: light = calm(gold(mm, slope), 0.70, mm); break;
@@ -817,6 +834,7 @@ void main() {
         if (uFoil == STEP_AND_COMPLEAT && uMarks) color += phyrexianMarks(mm) * (1.0 - color);
         if (uFoil == MANA) color = varnished(color, mm, 1.0, under);
         if (uFoil == EMBOSSED) color = varnished(color, mm, 2.0, under);
+        if (uFoil == AMPERSAND) color = mix(color, varnished(color, mm, 2.2, vec3(0.0)), 0.6);
         if (uFoil == INVISIBLE_INK) color = invisibleInk(color, mm);
     }
     fragColor = vec4(color * alpha, alpha);

@@ -39,17 +39,6 @@ if (typeof Array.prototype.fill === 'undefined') {
     Object.defineProperty(TypedArray.prototype, 'fill', {value: Array.prototype.fill});
   }
 });
-if (typeof Math.clz32 === 'undefined') {
-  Math.clz32 = function (log, LN2) {
-    return function (x) {
-      var asUint = x >>> 0;
-      if (asUint === 0) {
-        return 32;
-      }
-      return 31 - (log(asUint) / LN2 | 0) | 0; // the "| 0" acts like math.floor
-    };
-  }(Math.log, Math.LN2);
-}
 if (typeof Math.sign === 'undefined') {
   Math.sign = function (x) {
     x = +x; // convert to a number
@@ -72,11 +61,16 @@ if (typeof Math.hypot === 'undefined') {
     return Math.sqrt(y);
   };
 }
-if (typeof String.prototype.startsWith === 'undefined') {
-  Object.defineProperty(String.prototype, 'startsWith', {value: function (searchString, position) {
-    position = position || 0;
-    return this.lastIndexOf(searchString, position) === position;
-  }});
+if (typeof Math.clz32 === 'undefined') {
+  Math.clz32 = function (log, LN2) {
+    return function (x) {
+      var asUint = x >>> 0;
+      if (asUint === 0) {
+        return 32;
+      }
+      return 31 - (log(asUint) / LN2 | 0) | 0; // the "| 0" acts like math.floor
+    };
+  }(Math.log, Math.LN2);
 }
 if (typeof String.prototype.endsWith === 'undefined') {
   Object.defineProperty(String.prototype, 'endsWith', {value: function (searchString, position) {
@@ -87,6 +81,12 @@ if (typeof String.prototype.endsWith === 'undefined') {
     position -= searchString.length;
     var lastIndex = subjectString.indexOf(searchString, position);
     return lastIndex !== -1 && lastIndex === position;
+  }});
+}
+if (typeof String.prototype.startsWith === 'undefined') {
+  Object.defineProperty(String.prototype, 'startsWith', {value: function (searchString, position) {
+    position = position || 0;
+    return this.lastIndexOf(searchString, position) === position;
   }});
 }
 //endregion
@@ -4424,8 +4424,9 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
   var Foil_DAZZLE_instance;
   var Foil_VAULT_instance;
   var Foil_METAL_CARD_instance;
+  var Foil_AMPERSAND_instance;
   function values() {
-    return [Foil_NONE_getInstance(), Foil_TRADITIONAL_getInstance(), Foil_SURGE_getInstance(), Foil_GALAXY_getInstance(), Foil_ETCHED_getInstance(), Foil_METALLIC_INK_getInstance(), Foil_SILVER_getInstance(), Foil_OIL_SLICK_getInstance(), Foil_STEP_AND_COMPLEAT_getInstance(), Foil_HALO_getInstance(), Foil_CONFETTI_getInstance(), Foil_RIPPLE_getInstance(), Foil_FRACTURE_getInstance(), Foil_DOUBLE_RAINBOW_getInstance(), Foil_RAINBOW_getInstance(), Foil_TEXTURED_getInstance(), Foil_GILDED_getInstance(), Foil_NEON_INK_getInstance(), Foil_MANA_getInstance(), Foil_FIRST_PLACE_getInstance(), Foil_DRAGONSCALE_getInstance(), Foil_RAISED_getInstance(), Foil_SPOTS_getInstance(), Foil_METALLIC_LINES_getInstance(), Foil_EMBOSSED_getInstance(), Foil_INVISIBLE_INK_getInstance(), Foil_COSMIC_getInstance(), Foil_SINGULARITY_getInstance(), Foil_FACET_getInstance(), Foil_GOLD_getInstance(), Foil_DAZZLE_getInstance(), Foil_VAULT_getInstance(), Foil_METAL_CARD_getInstance()];
+    return [Foil_NONE_getInstance(), Foil_TRADITIONAL_getInstance(), Foil_SURGE_getInstance(), Foil_GALAXY_getInstance(), Foil_ETCHED_getInstance(), Foil_METALLIC_INK_getInstance(), Foil_SILVER_getInstance(), Foil_OIL_SLICK_getInstance(), Foil_STEP_AND_COMPLEAT_getInstance(), Foil_HALO_getInstance(), Foil_CONFETTI_getInstance(), Foil_RIPPLE_getInstance(), Foil_FRACTURE_getInstance(), Foil_DOUBLE_RAINBOW_getInstance(), Foil_RAINBOW_getInstance(), Foil_TEXTURED_getInstance(), Foil_GILDED_getInstance(), Foil_NEON_INK_getInstance(), Foil_MANA_getInstance(), Foil_FIRST_PLACE_getInstance(), Foil_DRAGONSCALE_getInstance(), Foil_RAISED_getInstance(), Foil_SPOTS_getInstance(), Foil_METALLIC_LINES_getInstance(), Foil_EMBOSSED_getInstance(), Foil_INVISIBLE_INK_getInstance(), Foil_COSMIC_getInstance(), Foil_SINGULARITY_getInstance(), Foil_FACET_getInstance(), Foil_GOLD_getInstance(), Foil_DAZZLE_getInstance(), Foil_VAULT_getInstance(), Foil_METAL_CARD_getInstance(), Foil_AMPERSAND_getInstance()];
   }
   function get_entries() {
     if ($ENTRIES == null)
@@ -4470,6 +4471,7 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
     Foil_DAZZLE_instance = new Foil('DAZZLE', 30, 30);
     Foil_VAULT_instance = new Foil('VAULT', 31, 31);
     Foil_METAL_CARD_instance = new Foil('METAL_CARD', 32, 32);
+    Foil_AMPERSAND_instance = new Foil('AMPERSAND', 33, 33);
   }
   var $ENTRIES;
   function Foil(name, ordinal, shaderId) {
@@ -5258,7 +5260,7 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
     if (set === 'sta') {
       tmp = 'archive/' + card;
     } else {
-      if (varnish$has(treatments, Foil_EMBOSSED_getInstance())) {
+      if (varnish$has(treatments, Foil_EMBOSSED_getInstance()) || varnish$has(treatments, Foil_AMPERSAND_getInstance())) {
         tmp = 'embossed_' + set;
       } else {
         if (varnish$has(treatments, Foil_INVISIBLE_INK_getInstance())) {
@@ -5496,8 +5498,20 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
         tmp$ret$2 = null;
       }
       var tmp0_safe_receiver = tmp$ret$2;
-      var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.s();
-      this_0.d(tmp1_elvis_lhs == null ? usual : tmp1_elvis_lhs);
+      var pattern = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.s();
+      var tmp_0;
+      var tmp_1;
+      if (set === 'pafr') {
+        tmp_1 = equals(pattern == null ? null : pattern.s7_1, Foil_EMBOSSED_getInstance());
+      } else {
+        tmp_1 = false;
+      }
+      if (tmp_1) {
+        tmp_0 = new Treatment('Ampersand foil', Foil_AMPERSAND_getInstance());
+      } else {
+        tmp_0 = pattern == null ? usual : pattern;
+      }
+      this_0.d(tmp_0);
     }
     if (finishes.p('nonfoil')) {
       this_0.d(new Treatment('Nonfoil', Foil_NONE_getInstance()));
@@ -5715,12 +5729,16 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
     Foil_initEntries();
     return Foil_METAL_CARD_instance;
   }
+  function Foil_AMPERSAND_getInstance() {
+    Foil_initEntries();
+    return Foil_AMPERSAND_instance;
+  }
   var properties_initialized_Card_kt_c5k5da;
   function _init_properties_Card_kt__xhy0y8() {
     if (!properties_initialized_Card_kt_c5k5da) {
       properties_initialized_Card_kt_c5k5da = true;
       NO_STAR = setOf_0([Foil_NONE_getInstance(), Foil_ETCHED_getInstance()]);
-      SHOWS_IN_SCANS = setOf_0([Foil_MANA_getInstance(), Foil_STEP_AND_COMPLEAT_getInstance(), Foil_GILDED_getInstance(), Foil_SURGE_getInstance(), Foil_CONFETTI_getInstance(), Foil_FRACTURE_getInstance(), Foil_RIPPLE_getInstance(), Foil_HALO_getInstance(), Foil_GALAXY_getInstance(), Foil_DOUBLE_RAINBOW_getInstance(), Foil_RAINBOW_getInstance(), Foil_TEXTURED_getInstance(), Foil_DRAGONSCALE_getInstance(), Foil_EMBOSSED_getInstance(), Foil_INVISIBLE_INK_getInstance()]);
+      SHOWS_IN_SCANS = setOf_0([Foil_MANA_getInstance(), Foil_STEP_AND_COMPLEAT_getInstance(), Foil_GILDED_getInstance(), Foil_SURGE_getInstance(), Foil_CONFETTI_getInstance(), Foil_FRACTURE_getInstance(), Foil_RIPPLE_getInstance(), Foil_HALO_getInstance(), Foil_GALAXY_getInstance(), Foil_DOUBLE_RAINBOW_getInstance(), Foil_RAINBOW_getInstance(), Foil_TEXTURED_getInstance(), Foil_DRAGONSCALE_getInstance(), Foil_EMBOSSED_getInstance(), Foil_AMPERSAND_getInstance(), Foil_INVISIBLE_INK_getInstance()]);
       WITH_WATERMARK = setOf_0(['m15', 'm15_extended', 'modern_2003']);
       FOIL_PATTERNS = mapOf([to('oilslick', new Treatment('Oil slick foil', Foil_OIL_SLICK_getInstance())), to('stepandcompleat', new Treatment('Step-and-compleat foil', Foil_STEP_AND_COMPLEAT_getInstance())), to('surgefoil', new Treatment('Surge foil', Foil_SURGE_getInstance())), to('galaxyfoil', new Treatment('Galaxy foil', Foil_GALAXY_getInstance())), to('silverscroll', new Treatment('Silver scroll foil', Foil_SILVER_getInstance())), to('silverfoil', new Treatment('Silver foil', Foil_SILVER_getInstance())), to('doublerainbow', new Treatment('Double rainbow foil', Foil_DOUBLE_RAINBOW_getInstance())), to('rainbowfoil', new Treatment('Rainbow foil', Foil_RAINBOW_getInstance())), to('halofoil', new Treatment('Halo foil', Foil_HALO_getInstance())), to('confettifoil', new Treatment('Confetti foil', Foil_CONFETTI_getInstance())), to('ripplefoil', new Treatment('Ripple foil', Foil_RIPPLE_getInstance())), to('fracturefoil', new Treatment('Fracture foil', Foil_FRACTURE_getInstance())), to('manafoil', new Treatment('Mana foil', Foil_MANA_getInstance())), to('firstplacefoil', new Treatment('First-place foil', Foil_FIRST_PLACE_getInstance())), to('dragonscalefoil', new Treatment('Dragonscale foil', Foil_DRAGONSCALE_getInstance())), to('textured', new Treatment('Textured foil', Foil_TEXTURED_getInstance())), to('gilded', new Treatment('Gilded foil', Foil_GILDED_getInstance())), to('raisedfoil', new Treatment('Raised foil', Foil_RAISED_getInstance())), to('neonink', new Treatment('Neon ink foil', Foil_NEON_INK_getInstance())), to('cosmicfoil', new Treatment('Cosmic foil', Foil_COSMIC_getInstance())), to('singularityfoil', new Treatment('Singularity foil', Foil_SINGULARITY_getInstance())), to('chocobotrackfoil', new Treatment('Chocobo track foil', Foil_TRADITIONAL_getInstance())), to('invisibleink', new Treatment('Invisible ink foil', Foil_INVISIBLE_INK_getInstance())), to('embossed', new Treatment('Embossed foil', Foil_EMBOSSED_getInstance())), to('facetfoil', new Treatment('Facet foil', Foil_FACET_getInstance())), to('gleaminggold', new Treatment('Gleaming gold foil', Foil_GOLD_getInstance())), to('dazzlefoil', new Treatment('Dazzle foil', Foil_DAZZLE_getInstance())), to('glossy', new Treatment('Glossy foil', Foil_GOLD_getInstance())), to('metal', new Treatment('Metal card', Foil_METAL_CARD_getInstance()))]);
       GOLD_ETCHED = setOf_0(['364', '366', '367']);
@@ -6032,6 +6050,7 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
     watermark = watermark === VOID ? null : watermark;
     _init_properties_FoilMap_kt__63r6le();
     var size = imul(width, height);
+    var logo = foil.equals(Foil_EMBOSSED_getInstance()) || foil.equals(Foil_AMPERSAND_getInstance());
     var light_0 = new Float32Array(size);
     var intensity = new Float32Array(size);
     var inductionVariable = 0;
@@ -6107,7 +6126,7 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
         var panelOpen = panelStrength * (beams || confetti ? step(0.06, 0.25, light_0[i_0]) : step(0.3, 0.85, light_0[i_0]));
         if (confetti)
           panelOpen = panelOpen * (1 - 0.6 * step(0.55, 0.75, light_0[i_0]));
-        if (!(watermark == null) && !foil.equals(Foil_EMBOSSED_getInstance())) {
+        if (!(watermark == null) && !logo) {
           var tmp0 = panelOpen;
           // Inline function 'kotlin.comparisons.maxOf' call
           var b_0 = 0.85 * red(watermark[i_0]) * step(0.12, 0.4, light_0[i_0]);
@@ -6122,7 +6141,7 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
           tmp_3 = strength * (art * artOpen + frame * frameOpen + panel * panelOpen + border * borderOpen) + stampOpen;
         }
         var usual = tmp_3;
-        var tmp0_safe_receiver = foil.equals(Foil_EMBOSSED_getInstance()) ? watermark : pattern;
+        var tmp0_safe_receiver = logo ? watermark : pattern;
         var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver[i_0];
         var marked = red(tmp1_elvis_lhs == null ? 0 : tmp1_elvis_lhs);
         switch (foil.x_1) {
@@ -6163,7 +6182,10 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
             // Inline function 'kotlin.comparisons.maxOf' call
 
             var b_1 = 0.85 * marked * (1 - border) * (1 - step(0.55, 0.75, light_0[i_0]) * panel * 0.3) * (1 - ink_0);
-            open[i_0] = Math.max(usual, b_1);
+            open[i_0] = Math.max(stampOpen, b_1);
+            break;
+          case 33:
+            open[i_0] = usual * (1 - 0.12 * marked);
             break;
           case 15:
             // Inline function 'kotlin.comparisons.maxOf' call
@@ -6186,7 +6208,7 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
             open[i_0] = usual;
             break;
         }
-        if (!(pattern == null) && !foil.equals(Foil_METALLIC_LINES_getInstance())) {
+        if (logo || (!(pattern == null) && !foil.equals(Foil_METALLIC_LINES_getInstance()))) {
           metal[i_0] = marked;
         }
       }
