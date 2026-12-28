@@ -2,10 +2,11 @@
 
 const HOME = document.currentScript.src;
 const asset = (path) => new URL("assets/" + path, HOME).href;
+const buildMana = true;
 
 globalThis["Foild:viewer"] = async (element, current) => {
-  const id = element.printing.split("/").map(encodeURIComponent).join("/");
-  const [json, frames] = await Promise.all([id && cardObject(id), specialFrames()]);
+  const { printing } = element;
+  const [json, frames] = await Promise.all([printing && cardObject(printing), specialFrames()]);
   if (!current()) return;
   const card = json && foild.parseCard(json, frames, element.getAttribute("side") === "back");
   if (!card) {

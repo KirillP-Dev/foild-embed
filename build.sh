@@ -6,6 +6,7 @@ cd "$(dirname "$0")"
 "$core/gradlew" -q -p "$core" -Pweb compileProductionExecutableKotlinJs
 rm -rf assets
 cp -r "$core/assets" assets
+rm assets/patterns/mana.webp
 {
   echo "/* $(cat NOTICE). PolyForm Noncommercial License 1.0.0, see LICENSE.md. */"
   echo '(() => {'

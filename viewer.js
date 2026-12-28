@@ -72,6 +72,12 @@ if (typeof Math.clz32 === 'undefined') {
     };
   }(Math.log, Math.LN2);
 }
+if (typeof String.prototype.startsWith === 'undefined') {
+  Object.defineProperty(String.prototype, 'startsWith', {value: function (searchString, position) {
+    position = position || 0;
+    return this.lastIndexOf(searchString, position) === position;
+  }});
+}
 if (typeof String.prototype.endsWith === 'undefined') {
   Object.defineProperty(String.prototype, 'endsWith', {value: function (searchString, position) {
     var subjectString = this.toString();
@@ -81,12 +87,6 @@ if (typeof String.prototype.endsWith === 'undefined') {
     position -= searchString.length;
     var lastIndex = subjectString.indexOf(searchString, position);
     return lastIndex !== -1 && lastIndex === position;
-  }});
-}
-if (typeof String.prototype.startsWith === 'undefined') {
-  Object.defineProperty(String.prototype, 'startsWith', {value: function (searchString, position) {
-    position = position || 0;
-    return this.lastIndexOf(searchString, position) === position;
   }});
 }
 //endregion
@@ -123,13 +123,13 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
   initMetadataForClass(AbstractMutableList, 'AbstractMutableList', VOID, AbstractMutableCollection, [AbstractMutableCollection, KtList, Collection]);
   initMetadataForClass(AbstractMap, 'AbstractMap', VOID, VOID, [KtMap]);
   initMetadataForClass(AbstractMutableMap, 'AbstractMutableMap', VOID, AbstractMap, [AbstractMap, KtMap]);
-  initMetadataForClass(AbstractMutableSet, 'AbstractMutableSet', VOID, AbstractMutableCollection, [AbstractMutableCollection, KtSet, Collection]);
+  initMetadataForClass(AbstractMutableSet, 'AbstractMutableSet', VOID, AbstractMutableCollection, [AbstractMutableCollection, Collection, KtSet]);
   initMetadataForCompanion(Companion_1);
   initMetadataForClass(ArrayList, 'ArrayList', ArrayList_init_$Create$, AbstractMutableList, [AbstractMutableList, KtList, Collection]);
   initMetadataForClass(HashMap, 'HashMap', HashMap_init_$Create$, AbstractMutableMap, [AbstractMutableMap, KtMap]);
-  initMetadataForClass(HashMapEntrySetBase, 'HashMapEntrySetBase', VOID, AbstractMutableSet, [KtSet, Collection, AbstractMutableSet]);
+  initMetadataForClass(HashMapEntrySetBase, 'HashMapEntrySetBase', VOID, AbstractMutableSet, [Collection, KtSet, AbstractMutableSet]);
   initMetadataForClass(HashMapEntrySet, 'HashMapEntrySet', VOID, HashMapEntrySetBase);
-  initMetadataForClass(HashSet, 'HashSet', HashSet_init_$Create$, AbstractMutableSet, [AbstractMutableSet, KtSet, Collection]);
+  initMetadataForClass(HashSet, 'HashSet', HashSet_init_$Create$, AbstractMutableSet, [AbstractMutableSet, Collection, KtSet]);
   initMetadataForCompanion(Companion_2);
   initMetadataForClass(Itr, 'Itr');
   initMetadataForClass(KeysItr, 'KeysItr', VOID, Itr);
@@ -174,7 +174,7 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
   initMetadataForClass(InternalHashMap, 'InternalHashMap', InternalHashMap_init_$Create$, VOID, [InternalMap]);
   initMetadataForObject(EmptyHolder, 'EmptyHolder');
   initMetadataForClass(LinkedHashMap, 'LinkedHashMap', LinkedHashMap_init_$Create$, HashMap, [HashMap, KtMap]);
-  initMetadataForClass(LinkedHashSet, 'LinkedHashSet', LinkedHashSet_init_$Create$, HashSet, [HashSet, KtSet, Collection]);
+  initMetadataForClass(LinkedHashSet, 'LinkedHashSet', LinkedHashSet_init_$Create$, HashSet, [HashSet, Collection, KtSet]);
   initMetadataForClass(Exception, 'Exception', Exception_init_$Create$, Error);
   initMetadataForClass(RuntimeException, 'RuntimeException', RuntimeException_init_$Create$, Exception);
   initMetadataForClass(IllegalArgumentException, 'IllegalArgumentException', IllegalArgumentException_init_$Create$, RuntimeException);
@@ -1751,11 +1751,11 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
   function collectionToArray(collection) {
     return collectionToArrayCommonImpl(collection);
   }
-  function mapCapacity(expectedSize) {
-    return expectedSize;
-  }
   function setOf(element) {
     return hashSetOf([element]);
+  }
+  function mapCapacity(expectedSize) {
+    return expectedSize;
   }
   function listOf(element) {
     // Inline function 'kotlin.arrayOf' call
@@ -3648,6 +3648,19 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
   function get_indices(_this__u8e3s4) {
     return numberRangeToNumber(0, _this__u8e3s4.k() - 1 | 0);
   }
+  function emptyList() {
+    return EmptyList_getInstance();
+  }
+  function optimizeReadOnlyList(_this__u8e3s4) {
+    switch (_this__u8e3s4.k()) {
+      case 0:
+        return emptyList();
+      case 1:
+        return listOf(_this__u8e3s4.i(0));
+      default:
+        return _this__u8e3s4;
+    }
+  }
   function EmptyList() {
     EmptyList_instance = this;
     this.n5_1 = new Long(-1478467534, -1720727600);
@@ -3698,19 +3711,6 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
     if (EmptyList_instance == null)
       new EmptyList();
     return EmptyList_instance;
-  }
-  function emptyList() {
-    return EmptyList_getInstance();
-  }
-  function optimizeReadOnlyList(_this__u8e3s4) {
-    switch (_this__u8e3s4.k()) {
-      case 0:
-        return emptyList();
-      case 1:
-        return listOf(_this__u8e3s4.i(0));
-      default:
-        return _this__u8e3s4;
-    }
   }
   function EmptyIterator() {
   }
@@ -3835,6 +3835,19 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
   function setOf_0(elements) {
     return toSet(elements);
   }
+  function emptySet() {
+    return EmptySet_getInstance();
+  }
+  function optimizeReadOnlySet(_this__u8e3s4) {
+    switch (_this__u8e3s4.k()) {
+      case 0:
+        return emptySet();
+      case 1:
+        return setOf(_this__u8e3s4.f().h());
+      default:
+        return _this__u8e3s4;
+    }
+  }
   function EmptySet() {
     EmptySet_instance = this;
     this.y5_1 = new Long(1993859828, 793161749);
@@ -3888,19 +3901,6 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
     if (EmptySet_instance == null)
       new EmptySet();
     return EmptySet_instance;
-  }
-  function emptySet() {
-    return EmptySet_getInstance();
-  }
-  function optimizeReadOnlySet(_this__u8e3s4) {
-    switch (_this__u8e3s4.k()) {
-      case 0:
-        return emptySet();
-      case 1:
-        return setOf(_this__u8e3s4.f().h());
-      default:
-        return _this__u8e3s4;
-    }
   }
   function hashSetOf(elements) {
     return toCollection(elements, HashSet_init_$Create$_0(mapCapacity(elements.length)));
@@ -4282,17 +4282,17 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
   var WITH_CROWN;
   function maskFile(card, foil) {
     _init_properties_Assets_kt__rcud7n();
-    return foil.equals(Foil_GILDED_getInstance()) ? 'masks/art_deco_gilded.png' : card.f7_1 && get_WITH_CROWN().p(card.u6_1) ? 'masks/' + card.u6_1 + '_legendary.png' : 'masks/' + card.u6_1 + '.png';
+    return foil.equals(Foil_GILDED_getInstance()) ? 'masks/art_deco_gilded.webp' : card.f7_1 && get_WITH_CROWN().p(card.u6_1) ? 'masks/' + card.u6_1 + '_legendary.webp' : 'masks/' + card.u6_1 + '.webp';
   }
   function patternFile(card, foil) {
     _init_properties_Assets_kt__rcud7n();
     var tmp;
     switch (foil.x_1) {
       case 20:
-        tmp = 'patterns/dragonscale.png';
+        tmp = 'patterns/dragonscale.webp';
         break;
       case 18:
-        tmp = 'patterns/mana.png';
+        tmp = 'patterns/mana.webp';
         break;
       case 25:
       case 28:
@@ -4300,13 +4300,14 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
       case 5:
       case 23:
       case 15:
+      case 8:
         var tmp1_safe_receiver = card.h7_1;
         var tmp_0;
         if (tmp1_safe_receiver == null) {
           tmp_0 = null;
         } else {
           // Inline function 'kotlin.let' call
-          tmp_0 = 'patterns/' + tmp1_safe_receiver + '.png';
+          tmp_0 = 'patterns/' + tmp1_safe_receiver + '.webp';
         }
 
         tmp = tmp_0;
@@ -4361,6 +4362,11 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
     return SHOWS_IN_SCANS;
   }
   var SHOWS_IN_SCANS;
+  function get_PRINTED_MARKS() {
+    _init_properties_Card_kt__xhy0y8();
+    return PRINTED_MARKS;
+  }
+  var PRINTED_MARKS;
   function get_WITH_WATERMARK() {
     _init_properties_Card_kt__xhy0y8();
     return WITH_WATERMARK;
@@ -5272,34 +5278,38 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
             if (varnish$has(treatments, Foil_FACET_getInstance())) {
               tmp = 'facet/' + card;
             } else {
-              var tmp0 = json.s8('promo_types');
-              var tmp$ret$0;
-              $l$block_0: {
-                // Inline function 'kotlin.collections.any' call
-                var tmp_0;
-                if (isInterface(tmp0, Collection)) {
-                  tmp_0 = tmp0.j();
-                } else {
-                  tmp_0 = false;
-                }
-                if (tmp_0) {
-                  tmp$ret$0 = false;
-                  break $l$block_0;
-                }
-                var _iterator__ex2g4s = tmp0.f();
-                while (_iterator__ex2g4s.g()) {
-                  var element = _iterator__ex2g4s.h();
-                  if (element === 'gleaminggold' || element === 'glossy') {
-                    tmp$ret$0 = true;
+              if (varnish$has(treatments, Foil_STEP_AND_COMPLEAT_getInstance()) && get_PRINTED_MARKS().p(card)) {
+                tmp = 'marks/' + card;
+              } else {
+                var tmp0 = json.s8('promo_types');
+                var tmp$ret$0;
+                $l$block_0: {
+                  // Inline function 'kotlin.collections.any' call
+                  var tmp_0;
+                  if (isInterface(tmp0, Collection)) {
+                    tmp_0 = tmp0.j();
+                  } else {
+                    tmp_0 = false;
+                  }
+                  if (tmp_0) {
+                    tmp$ret$0 = false;
                     break $l$block_0;
                   }
+                  var _iterator__ex2g4s = tmp0.f();
+                  while (_iterator__ex2g4s.g()) {
+                    var element = _iterator__ex2g4s.h();
+                    if (element === 'gleaminggold' || element === 'glossy') {
+                      tmp$ret$0 = true;
+                      break $l$block_0;
+                    }
+                  }
+                  tmp$ret$0 = false;
                 }
-                tmp$ret$0 = false;
-              }
-              if (tmp$ret$0) {
-                tmp = 'gold_' + card;
-              } else {
-                tmp = null;
+                if (tmp$ret$0) {
+                  tmp = 'gold_' + card;
+                } else {
+                  tmp = null;
+                }
               }
             }
           }
@@ -5739,6 +5749,21 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
       properties_initialized_Card_kt_c5k5da = true;
       NO_STAR = setOf_0([Foil_NONE_getInstance(), Foil_ETCHED_getInstance()]);
       SHOWS_IN_SCANS = setOf_0([Foil_MANA_getInstance(), Foil_STEP_AND_COMPLEAT_getInstance(), Foil_GILDED_getInstance(), Foil_SURGE_getInstance(), Foil_CONFETTI_getInstance(), Foil_FRACTURE_getInstance(), Foil_RIPPLE_getInstance(), Foil_HALO_getInstance(), Foil_GALAXY_getInstance(), Foil_DOUBLE_RAINBOW_getInstance(), Foil_RAINBOW_getInstance(), Foil_TEXTURED_getInstance(), Foil_DRAGONSCALE_getInstance(), Foil_EMBOSSED_getInstance(), Foil_AMPERSAND_getInstance(), Foil_INVISIBLE_INK_getInstance()]);
+      // Inline function 'kotlin.collections.map' call
+      var this_0 = numberRangeToNumber(1213, 1217);
+      // Inline function 'kotlin.collections.mapTo' call
+      var destination = ArrayList_init_$Create$_0(collectionSizeOrDefault(this_0, 10));
+      var inductionVariable = this_0.h6_1;
+      var last = this_0.i6_1;
+      if (inductionVariable <= last)
+        do {
+          var item = inductionVariable;
+          inductionVariable = inductionVariable + 1 | 0;
+          var tmp$ret$0 = 'sld_' + item;
+          destination.d(tmp$ret$0);
+        }
+         while (!(item === last));
+      PRINTED_MARKS = destination;
       WITH_WATERMARK = setOf_0(['m15', 'm15_extended', 'modern_2003']);
       FOIL_PATTERNS = mapOf([to('oilslick', new Treatment('Oil slick foil', Foil_OIL_SLICK_getInstance())), to('stepandcompleat', new Treatment('Step-and-compleat foil', Foil_STEP_AND_COMPLEAT_getInstance())), to('surgefoil', new Treatment('Surge foil', Foil_SURGE_getInstance())), to('galaxyfoil', new Treatment('Galaxy foil', Foil_GALAXY_getInstance())), to('silverscroll', new Treatment('Silver scroll foil', Foil_SILVER_getInstance())), to('silverfoil', new Treatment('Silver foil', Foil_SILVER_getInstance())), to('doublerainbow', new Treatment('Double rainbow foil', Foil_DOUBLE_RAINBOW_getInstance())), to('rainbowfoil', new Treatment('Rainbow foil', Foil_RAINBOW_getInstance())), to('halofoil', new Treatment('Halo foil', Foil_HALO_getInstance())), to('confettifoil', new Treatment('Confetti foil', Foil_CONFETTI_getInstance())), to('ripplefoil', new Treatment('Ripple foil', Foil_RIPPLE_getInstance())), to('fracturefoil', new Treatment('Fracture foil', Foil_FRACTURE_getInstance())), to('manafoil', new Treatment('Mana foil', Foil_MANA_getInstance())), to('firstplacefoil', new Treatment('First-place foil', Foil_FIRST_PLACE_getInstance())), to('dragonscalefoil', new Treatment('Dragonscale foil', Foil_DRAGONSCALE_getInstance())), to('textured', new Treatment('Textured foil', Foil_TEXTURED_getInstance())), to('gilded', new Treatment('Gilded foil', Foil_GILDED_getInstance())), to('raisedfoil', new Treatment('Raised foil', Foil_RAISED_getInstance())), to('neonink', new Treatment('Neon ink foil', Foil_NEON_INK_getInstance())), to('cosmicfoil', new Treatment('Cosmic foil', Foil_COSMIC_getInstance())), to('singularityfoil', new Treatment('Singularity foil', Foil_SINGULARITY_getInstance())), to('chocobotrackfoil', new Treatment('Chocobo track foil', Foil_TRADITIONAL_getInstance())), to('invisibleink', new Treatment('Invisible ink foil', Foil_INVISIBLE_INK_getInstance())), to('embossed', new Treatment('Embossed foil', Foil_EMBOSSED_getInstance())), to('facetfoil', new Treatment('Facet foil', Foil_FACET_getInstance())), to('gleaminggold', new Treatment('Gleaming gold foil', Foil_GOLD_getInstance())), to('dazzlefoil', new Treatment('Dazzle foil', Foil_DAZZLE_getInstance())), to('glossy', new Treatment('Glossy foil', Foil_GOLD_getInstance())), to('metal', new Treatment('Metal card', Foil_METAL_CARD_getInstance()))]);
       GOLD_ETCHED = setOf_0(['364', '366', '367']);
@@ -6410,16 +6435,12 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
   }
   function vividness(p) {
     _init_properties_FoilMap_kt__63r6le();
+    var tmp = brightest(p);
     var tmp0 = red(p);
     var tmp2 = green(p);
-    // Inline function 'kotlin.comparisons.maxOf' call
-    var c = blue(p);
-    var top = Math.max(tmp0, tmp2, c);
-    var tmp0_0 = red(p);
-    var tmp2_0 = green(p);
     // Inline function 'kotlin.comparisons.minOf' call
-    var c_0 = blue(p);
-    return top - Math.min(tmp0_0, tmp2_0, c_0);
+    var c = blue(p);
+    return tmp - Math.min(tmp0, tmp2, c);
   }
   function artRange(values, regions) {
     _init_properties_FoilMap_kt__63r6le();
@@ -6512,7 +6533,7 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
     if (!properties_initialized_FoilMap_kt_a7htog) {
       properties_initialized_FoilMap_kt_a7htog = true;
       BUSY = setOf_0([Foil_SURGE_getInstance(), Foil_CONFETTI_getInstance(), Foil_FRACTURE_getInstance()]);
-      BEAMS = setOf_0([Foil_DRAGONSCALE_getInstance(), Foil_MANA_getInstance(), Foil_RIPPLE_getInstance()]);
+      BEAMS = setOf_0([Foil_DRAGONSCALE_getInstance(), Foil_MANA_getInstance(), Foil_RIPPLE_getInstance(), Foil_HALO_getInstance()]);
       OLD_FRAMES = setOf_0(['classic_1993', 'classic_1997', 'split_1997']);
       PLAIN_INSIDE = setOf_0([Foil_TRADITIONAL_getInstance(), Foil_DOUBLE_RAINBOW_getInstance(), Foil_ETCHED_getInstance()]);
     }
@@ -6938,6 +6959,31 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
   function light(p) {
     return 0.299 * red(p) + 0.587 * green(p) + 0.114 * blue(p);
   }
+  function brightest(p) {
+    var tmp0 = red(p);
+    var tmp2 = green(p);
+    // Inline function 'kotlin.comparisons.maxOf' call
+    var c = blue(p);
+    return Math.max(tmp0, tmp2, c);
+  }
+  function outsideBox(x, y, left, top, width, height, radius) {
+    // Inline function 'kotlin.math.abs' call
+    var x_0 = x - left - width / 2.0;
+    var dx = Math.abs(x_0) - width / 2.0 + radius;
+    // Inline function 'kotlin.math.abs' call
+    var x_1 = y - top - height / 2.0;
+    var dy = Math.abs(x_1) - height / 2.0 + radius;
+    // Inline function 'kotlin.comparisons.maxOf' call
+    var tmp0 = Math.max(dx, 0.0);
+    // Inline function 'kotlin.comparisons.maxOf' call
+    // Inline function 'kotlin.math.hypot' call
+    var y_0 = Math.max(dy, 0.0);
+    var tmp = hypot(tmp0, y_0);
+    // Inline function 'kotlin.comparisons.maxOf' call
+    // Inline function 'kotlin.comparisons.minOf' call
+    var a = Math.max(dx, dy);
+    return tmp + Math.min(a, 0.0) - radius;
+  }
   function get_USUAL() {
     _init_properties_PowerBox_kt__vcqusa();
     return USUAL;
@@ -7017,8 +7063,6 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
   function addPowerBox(regions, width, height, box) {
     _init_properties_PowerBox_kt__vcqusa();
     var scale = width / 672.0;
-    var halfWidth = (box.x9_1 - box.v9_1 | 0) / 2.0;
-    var halfHeight = (box.y9_1 - box.w9_1 | 0) / 2.0;
     var tmp = numberToInt(box.w9_1 * scale);
     var tmp0 = numberToInt(box.y9_1 * scale) + 1 | 0;
     // Inline function 'kotlin.comparisons.minOf' call
@@ -7043,22 +7087,7 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
           do {
             var x = inductionVariable_0;
             inductionVariable_0 = inductionVariable_0 + 1 | 0;
-            // Inline function 'kotlin.math.abs' call
-            var x_0 = (x + 0.5) / scale - box.v9_1 - halfWidth;
-            var dx = Math.abs(x_0) - halfWidth + box.z9_1;
-            // Inline function 'kotlin.math.abs' call
-            var x_1 = (y + 0.5) / scale - box.w9_1 - halfHeight;
-            var dy = Math.abs(x_1) - halfHeight + box.z9_1;
-            // Inline function 'kotlin.comparisons.maxOf' call
-            var tmp0_1 = Math.max(dx, 0.0);
-            // Inline function 'kotlin.comparisons.maxOf' call
-            // Inline function 'kotlin.math.hypot' call
-            var y_0 = Math.max(dy, 0.0);
-            var tmp_1 = hypot(tmp0_1, y_0);
-            // Inline function 'kotlin.comparisons.maxOf' call
-            // Inline function 'kotlin.comparisons.minOf' call
-            var a = Math.max(dx, dy);
-            var edge = tmp_1 + Math.min(a, 0.0) - box.z9_1;
+            var edge = outsideBox((x + 0.5) / scale, (y + 0.5) / scale, box.v9_1, box.w9_1, box.x9_1 - box.v9_1 | 0, box.y9_1 - box.w9_1 | 0, box.z9_1);
             var cover = coerceIn(0.5 - edge, 0.0, 1.0);
             var middle = coerceIn(-7.0 - edge + 0.5, 0.0, 1.0);
             var i = imul(y, width) + x | 0;
@@ -7089,24 +7118,6 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
     this.na_1 = height;
     this.oa_1 = gold;
   }
-  protoOf(SerialPlate).pa = function (x, y) {
-    // Inline function 'kotlin.math.abs' call
-    var x_0 = x - this.ka_1 - this.ma_1 / 2.0;
-    var dx = Math.abs(x_0) - this.ma_1 / 2.0 + 9.0;
-    // Inline function 'kotlin.math.abs' call
-    var x_1 = y - this.la_1 - this.na_1 / 2.0;
-    var dy = Math.abs(x_1) - this.na_1 / 2.0 + 9.0;
-    // Inline function 'kotlin.comparisons.maxOf' call
-    var tmp0 = Math.max(dx, 0.0);
-    // Inline function 'kotlin.comparisons.maxOf' call
-    // Inline function 'kotlin.math.hypot' call
-    var y_0 = Math.max(dy, 0.0);
-    var tmp = hypot(tmp0, y_0);
-    // Inline function 'kotlin.comparisons.maxOf' call
-    // Inline function 'kotlin.comparisons.minOf' call
-    var a = Math.max(dx, dy);
-    return tmp + Math.min(a, 0.0) - 9.0;
-  };
   protoOf(SerialPlate).toString = function () {
     return 'SerialPlate(left=' + this.ka_1 + ', top=' + this.la_1 + ', width=' + this.ma_1 + ', height=' + this.na_1 + ', gold=' + this.oa_1 + ')';
   };
@@ -7168,8 +7179,8 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
             var x = inductionVariable_0;
             inductionVariable_0 = inductionVariable_0 + 1 | 0;
             var tmp0_1 = imul(y, width) + x | 0;
-            if (plate.pa((x + 0.5) / scale, (y + 0.5) / scale) < -2 * 3.5) {
-              this_0.d(paintSerialPlate$brightest(scan[tmp0_1]));
+            if (outsideBox((x + 0.5) / scale, (y + 0.5) / scale, plate.ka_1, plate.la_1, plate.ma_1, plate.na_1, 9.0) < -2 * 3.5) {
+              this_0.d(brightest(scan[tmp0_1]));
             }
           }
            while (!(x === last_0));
@@ -7177,7 +7188,7 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
        while (!(y === last));
     var inside = this_0.h2();
     var black = sorted(inside).i(inside.k() / 2 | 0);
-    var brightest = new Float32Array(width);
+    var nearby = new Float32Array(width);
     // Inline function 'dev.foilcards.eachPixel' call
     var scale_0 = width / 672.0;
     var tmp_1 = numberToInt(plate.la_1 * scale_0) - 1 | 0;
@@ -7205,7 +7216,7 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
             var x_0 = inductionVariable_2;
             inductionVariable_2 = inductionVariable_2 + 1 | 0;
             var tmp0_4 = imul(y_0, width) + x_0 | 0;
-            if (plate.pa((x_0 + 0.5) / scale_0, (y_0 + 0.5) / scale_0) < -2 * 3.5) {
+            if (outsideBox((x_0 + 0.5) / scale_0, (y_0 + 0.5) / scale_0, plate.ka_1, plate.la_1, plate.ma_1, plate.na_1, 9.0) < -2 * 3.5) {
               var inductionVariable_3 = (tmp0_4 % width | 0) - 8 | 0;
               var last_3 = (tmp0_4 % width | 0) + 8 | 0;
               if (inductionVariable_3 <= last_3)
@@ -7213,10 +7224,10 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
                   var x_1 = inductionVariable_3;
                   inductionVariable_3 = inductionVariable_3 + 1 | 0;
                   if (0 <= x_1 ? x_1 < width : false) {
-                    var tmp0_5 = brightest[x_1];
+                    var tmp0_5 = nearby[x_1];
                     // Inline function 'kotlin.comparisons.maxOf' call
-                    var b_3 = paintSerialPlate$brightest(scan[tmp0_4]);
-                    brightest[x_1] = Math.max(tmp0_5, b_3);
+                    var b_3 = brightest(scan[tmp0_4]);
+                    nearby[x_1] = Math.max(tmp0_5, b_3);
                   }
                 }
                  while (!(x_1 === last_3));
@@ -7252,11 +7263,11 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
             var x_2 = inductionVariable_5;
             inductionVariable_5 = inductionVariable_5 + 1 | 0;
             var tmp0_8 = imul(y_1, width) + x_2 | 0;
-            var outside = plate.pa((x_2 + 0.5) / scale_1, (y_1 + 0.5) / scale_1);
+            var outside = outsideBox((x_2 + 0.5) / scale_1, (y_1 + 0.5) / scale_1, plate.ka_1, plate.la_1, plate.ma_1, plate.na_1, 9.0);
             // Inline function 'kotlin.comparisons.maxOf' call
-            var a = brightest[tmp0_8 % width | 0] - black;
+            var a = nearby[tmp0_8 % width | 0] - black;
             var range = Math.max(a, 0.12);
-            var tmp0_9 = step(black + 0.25 * range, black + 0.75 * range, paintSerialPlate$brightest(scan[tmp0_8]));
+            var tmp0_9 = step(black + 0.25 * range, black + 0.75 * range, brightest(scan[tmp0_8]));
             // Inline function 'kotlin.comparisons.maxOf' call
             var b_6 = coerceIn(outside + 3.5 + 0.5, 0.0, 1.0);
             var bare = Math.max(tmp0_9, b_6);
@@ -7294,7 +7305,7 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
             var x = inductionVariable_0;
             inductionVariable_0 = inductionVariable_0 + 1 | 0;
             var tmp0_1 = imul(y, width) + x | 0;
-            if (plate.pa((x + 0.5) / scale, (y + 0.5) / scale) < 0) {
+            if (outsideBox((x + 0.5) / scale, (y + 0.5) / scale, plate.ka_1, plate.la_1, plate.ma_1, plate.na_1, 9.0) < 0) {
               open[tmp0_1] = step(0.2, 0.6, light(image[tmp0_1]));
               metal[tmp0_1] = 0.0;
             }
@@ -7306,13 +7317,6 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
   }
   function mixed(from, to, share) {
     return -16777216 | mixed$part(from, to, share, 16) | mixed$part(from, to, share, 8) | mixed$part(from, to, share, 0);
-  }
-  function paintSerialPlate$brightest(p) {
-    var tmp0 = red(p);
-    var tmp2 = green(p);
-    // Inline function 'kotlin.comparisons.maxOf' call
-    var c = blue(p);
-    return Math.max(tmp0, tmp2, c);
   }
   function mixed$part($from, $to, $share, shift) {
     var before = $from >> shift & 255;
@@ -7362,17 +7366,10 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
         var k = inductionVariable_1;
         inductionVariable_1 = inductionVariable_1 + 1 | 0;
         var i_0 = queue[k];
-        var silver = 0.824 * (1 - step(0.2 * 0.45, 0.45, paintBorderSilver$brightest(image[i_0])));
+        var silver = 0.824 * (1 - step(0.2 * 0.45, 0.45, brightest(image[i_0])));
         image[i_0] = -16777216 | paintBorderSilver$part(image, i_0, silver, 16) | paintBorderSilver$part(image, i_0, silver, 8) | paintBorderSilver$part(image, i_0, silver, 0);
       }
        while (inductionVariable_1 < last);
-  }
-  function paintBorderSilver$brightest(p) {
-    var tmp0 = red(p);
-    var tmp2 = green(p);
-    // Inline function 'kotlin.comparisons.maxOf' call
-    var c = blue(p);
-    return Math.max(tmp0, tmp2, c);
   }
   function paintBorderSilver$inside($width, side, corner, x, y) {
     // Inline function 'kotlin.comparisons.minOf' call
@@ -7400,7 +7397,7 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
     if (!(0 <= x ? x < $width : false) || !(0 <= y ? y < bottom : false) || paintBorderSilver$inside($width, side, corner, x, y))
       return Unit_instance;
     var i = imul(y, $width) + x | 0;
-    if (seen[i] || paintBorderSilver$brightest($image[i]) > 0.45)
+    if (seen[i] || brightest($image[i]) > 0.45)
       return Unit_instance;
     seen[i] = true;
     var _unary__edvuaz = end._v;
@@ -7430,16 +7427,16 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
   }
   function Stamp(name, ordinal, left, top, right, bottom) {
     Enum.call(this, name, ordinal);
-    this.sa_1 = left;
-    this.ta_1 = top;
-    this.ua_1 = right;
-    this.va_1 = bottom;
+    this.ra_1 = left;
+    this.sa_1 = top;
+    this.ta_1 = right;
+    this.ua_1 = bottom;
   }
-  protoOf(Stamp).pa = function (x, y) {
-    var halfWidth = (this.ua_1 - this.sa_1 | 0) / 2.0;
-    var halfHeight = (this.va_1 - this.ta_1 | 0) / 2.0;
-    var dx = x - this.sa_1 - halfWidth;
-    var dy = y - this.ta_1 - halfHeight;
+  protoOf(Stamp).va = function (x, y) {
+    var halfWidth = (this.ta_1 - this.ra_1 | 0) / 2.0;
+    var halfHeight = (this.ua_1 - this.sa_1 | 0) / 2.0;
+    var dx = x - this.ra_1 - halfWidth;
+    var dy = y - this.sa_1 - halfHeight;
     if (this.equals(Stamp_TRIANGLE_getInstance())) {
       // Inline function 'kotlin.math.hypot' call
       var y_0 = 2 * halfHeight;
@@ -7504,14 +7501,14 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
   function addStamp(regions, width, height, stamp, bend) {
     bend = bend === VOID ? true : bend;
     var scale = width / 672.0;
-    var tmp = numberToInt((stamp.ta_1 - 13 | 0) * scale);
-    var tmp0 = numberToInt((stamp.va_1 + 2 | 0) * scale);
+    var tmp = numberToInt((stamp.sa_1 - 13 | 0) * scale);
+    var tmp0 = numberToInt((stamp.ua_1 + 2 | 0) * scale);
     // Inline function 'kotlin.comparisons.minOf' call
     var b = height - 1 | 0;
     var tmp$ret$0 = Math.min(tmp0, b);
     var rows = numberRangeToNumber(tmp, tmp$ret$0);
-    var tmp_0 = numberToInt((stamp.sa_1 - 13 | 0) * scale);
-    var tmp0_0 = numberToInt((stamp.ua_1 + 13 | 0) * scale);
+    var tmp_0 = numberToInt((stamp.ra_1 - 13 | 0) * scale);
+    var tmp0_0 = numberToInt((stamp.ta_1 + 13 | 0) * scale);
     // Inline function 'kotlin.comparisons.minOf' call
     var b_0 = width - 1 | 0;
     var tmp$ret$1 = Math.min(tmp0_0, b_0);
@@ -7528,7 +7525,7 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
           do {
             var x = inductionVariable_0;
             inductionVariable_0 = inductionVariable_0 + 1 | 0;
-            var outside = stamp.pa((x + 0.5) / scale, (y + 0.5) / scale);
+            var outside = stamp.va((x + 0.5) / scale, (y + 0.5) / scale);
             var i = imul(y, width) + x | 0;
             if (outside < 0) {
               regions[i] = -1;
@@ -7568,6 +7565,14 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
     return cardWidth;
   }
   var cardWidth;
+  function get_pictureWidth() {
+    return pictureWidth;
+  }
+  var pictureWidth;
+  function get_pictureHeight() {
+    return pictureHeight;
+  }
+  var pictureHeight;
   function get_watermarkLeft() {
     return watermarkLeft;
   }
@@ -7580,6 +7585,10 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
     return manaPattern;
   }
   var manaPattern;
+  function get_manaSymbols() {
+    return manaSymbols;
+  }
+  var manaSymbols;
   function Way(label, foil) {
     this.label = label;
     this.foil = foil;
@@ -7644,7 +7653,7 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
       tmp_1 = null;
     } else {
       // Inline function 'kotlin.let' call
-      tmp_1 = 'watermarks/' + tmp0_safe_receiver_0 + '.png';
+      tmp_1 = 'watermarks/' + tmp0_safe_receiver_0 + '.webp';
     }
     tmp_0.watermarkFile = tmp_1;
     var tmp_2 = this;
@@ -7943,17 +7952,23 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
   Companion_instance_8 = new Companion_8();
   manaScale = 12;
   cardWidth = 63;
+  pictureWidth = 672.0;
+  pictureHeight = 936.0;
   watermarkLeft = 50;
   watermarkTop = 585;
-  manaPattern = 'patterns/mana.png';
+  manaPattern = 'patterns/mana.webp';
+  manaSymbols = 'patterns/mana_symbols.webp';
   //endregion
   //region block: exports
   function $jsExportAll$(_) {
     defineProp(_, 'manaScale', get_manaScale, VOID, true);
     defineProp(_, 'cardWidth', get_cardWidth, VOID, true);
+    defineProp(_, 'pictureWidth', get_pictureWidth, VOID, true);
+    defineProp(_, 'pictureHeight', get_pictureHeight, VOID, true);
     defineProp(_, 'watermarkLeft', get_watermarkLeft, VOID, true);
     defineProp(_, 'watermarkTop', get_watermarkTop, VOID, true);
     defineProp(_, 'manaPattern', get_manaPattern, VOID, true);
+    defineProp(_, 'manaSymbols', get_manaSymbols, VOID, true);
     _.Way = Way;
     _.CardLogo = CardLogo;
     _.FoilCard = FoilCard;
@@ -7965,11 +7980,9 @@ globalThis['dev.foilcards:foild-core'] = function (_) {
   //endregion
   return _;
 }(typeof globalThis['dev.foilcards:foild-core'] === 'undefined' ? {} : globalThis['dev.foilcards:foild-core']);
-// Puts the foil over the picture of a card on a page.
-
 /**
- * Puts a canvas over a picture. Returns a function that shows a foil on it, unless current says by then that the picture
- * is for another card.
+ * Puts a canvas over the picture of a card on a page. Returns a function that shows a foil on it, unless current says by then
+ * that the picture is for another card.
  */
 async function cover(img, card, current = () => true) {
   const canvas = document.createElement("canvas");
@@ -7991,10 +8004,6 @@ async function cover(img, card, current = () => true) {
   }
   canvas.addEventListener("webglcontextlost", end);
 
-  // The place on the picture itself, so it is right on turned cards too.
-  const place = (at, whole) => Math.min(Math.max(at / whole, 0), 1) * 2 - 1;
-  const move = (event) => renderer.leanTo(place(event.offsetX, img.offsetWidth), -place(event.offsetY, img.offsetHeight));
-
   let request = 0;
   return async (foil) => {
     const mine = ++request;
@@ -8006,7 +8015,7 @@ async function cover(img, card, current = () => true) {
     img.after(canvas);
     img.classList.add("foild-hidden");
     size.observe(img);
-    img.addEventListener("pointermove", move, { signal: listening.signal });
+    img.addEventListener("pointermove", (event) => renderer.leanToPointer(event, img), { signal: listening.signal });
     img.addEventListener("pointerleave", () => renderer.leanTo(0, 0), { signal: listening.signal });
   };
 }
@@ -8019,7 +8028,7 @@ const API = "https://api.scryfall.com";
 
 let nextRequest = 0;
 
-/** Fetches a file. Undefined when it doesn't exist. Requests to Scryfall's API are spaced, because it locks out those that ask too quickly. */
+/** Undefined when the file doesn't exist. Requests to Scryfall's API are spaced, because it locks out those that ask too quickly. */
 async function load(url, options) {
   if (url.startsWith(API)) {
     const turn = Math.max(Date.now(), nextRequest);
@@ -8032,7 +8041,8 @@ async function load(url, options) {
   return response;
 }
 
-const cardObject = async (id) => (await load(`${API}/cards/${id}`))?.json();
+/** The card with this id, or this set and number, such as fdn/391. */
+const cardObject = async (id) => (await load(`${API}/cards/${id.split("/").map(encodeURIComponent).join("/")}`))?.json();
 
 /** Loads something once for all cards, or again after it failed. The page has its own function asset, which gives the address of a file. */
 const once = (work) => {
@@ -8045,10 +8055,12 @@ const once = (work) => {
 
 const specialFrames = once(async () => (await load(asset("masks/frames.json"))).json());
 
-const loadShaders = once(async () => {
+async function readShaders() {
   const [vertex, fragment] = await Promise.all(["vert", "frag"].map(async (type) => (await load(asset(`shaders/foil.${type}`))).text()));
   return { vertex, fragment };
-});
+}
+
+const loadShaders = once(readShaders);
 
 /** The picture of a printing that looks the same without the foil pattern, for cards that need it. */
 async function cleanPicture(card) {
@@ -8088,7 +8100,7 @@ async function assetPixels(path, width, height) {
 
 /** The same as painted, for things placed by the pixels of Scryfall's large pictures. */
 const paintedOnCard = (width, height, draw) => painted(width, height, (context) => {
-  context.scale(width / 672, height / 936);
+  context.scale(width / foild.pictureWidth, height / foild.pictureHeight);
   draw(context);
 });
 
@@ -8104,7 +8116,34 @@ async function scatteredPixels(path, width, height) {
   });
 }
 
-/** A logo that isn't part of Foild, loaded from its site and drawn where it lies on the card. Follows drawLogo in CardArt.kt. */
+/**
+ * The same pattern in a new order for every card, made from only the five symbols. The same symbol never touches itself.
+ * A page chooses this with the constant buildMana, which it has to define like the function asset.
+ */
+async function builtManaPixels(width, height) {
+  const symbols = await bitmap(asset(foild.manaSymbols));
+  const size = symbols.height, count = symbols.width / size;
+  // How far apart the symbols are in patterns/mana.webp.
+  const stepX = 156, stepY = 127.5;
+  const scale = width / foild.cardWidth / foild.manaScale;
+  const columns = Math.ceil(width / scale / stepX) + 2, rows = Math.ceil(height / scale / stepY) + 2;
+  const picked = new Uint8Array(rows * columns);
+  const left = -Math.random() * stepX - stepX / 2, top = -Math.random() * stepY - size / 2;
+  return painted(width, height, (context) => {
+    context.scale(scale, scale);
+    for (let row = 0, i = 0; row < rows; row++) {
+      const shifted = row % 2;
+      for (let column = 0; column < columns; column++, i++) {
+        const above = i - columns + (shifted ? 1 : -1);
+        do picked[i] = Math.random() * count;
+        while (column && picked[i] === picked[i - 1] || row && (picked[i] === picked[i - columns] || picked[i] === picked[above]));
+        context.drawImage(symbols, picked[i] * size, 0, size, size, left + (column + shifted / 2) * stepX, top + row * stepY, size, size);
+      }
+    }
+  });
+}
+
+/** Follows drawLogo in CardArt.kt. */
 async function logoPixels(logo, width, height) {
   const file = await load(logo.url, { referrerPolicy: "no-referrer" });
   const svg = file && (await file.text());
@@ -8141,7 +8180,8 @@ async function watermarkPixels(path, width, height) {
 
 function patternPixels(card, foil, width, height) {
   const path = card.patternFile(foil);
-  return path && (path === foild.manaPattern ? scatteredPixels : assetPixels)(path, width, height);
+  if (path === foild.manaPattern) return buildMana ? builtManaPixels(width, height) : scatteredPixels(path, width, height);
+  return path && assetPixels(path, width, height);
 }
 
 /** A card with one treatment, ready to draw: { image, map, foil, marks }, both pictures as ImageData. */
@@ -8174,6 +8214,9 @@ async function makeLayer(anyCard, foil) {
 /** How much wider than the card the canvas is on each side, in parts of the card. Leaning corners come closer and need room. */
 const ROOM = 0.12;
 
+/** A random place on the foil sheet to cut a card from: x, y and the angle of its strips, which lean up to 60 degrees from upright. */
+const randomCut = () => [Math.random() * 100, Math.random() * 100, Math.PI * (0.5 + (Math.random() * 2 - 1) / 3)];
+
 class FoilRenderer {
   /** Throws when the browser can't draw it. */
   constructor(canvas, shaders) {
@@ -8194,12 +8237,14 @@ class FoilRenderer {
     gl.uniform1i(this.uniform("uMap"), 1);
     gl.uniform1f(this.uniform("uLight"), 1);
     gl.uniform2f(this.uniform("uTurn"), 1, 0);
-    // No two real cards are cut from the foil sheet in the same place. Its strips lean up to 60 degrees from upright.
-    const angle = Math.PI * (0.5 + (Math.random() * 2 - 1) / 3);
-    gl.uniform2f(this.uniform("uOffset"), Math.random() * 100, Math.random() * 100);
-    gl.uniform2f(this.uniform("uGrain"), Math.cos(angle), Math.sin(angle));
+    this.cutFrom(randomCut());
     this.lean = [0, 0];
     this.target = [0, 0];
+  }
+
+  cutFrom([x, y, angle]) {
+    this.gl.uniform2f(this.uniform("uOffset"), x, y);
+    this.gl.uniform2f(this.uniform("uGrain"), Math.cos(angle), Math.sin(angle));
   }
 
   /** Takes what makeLayer returns. */
@@ -8233,6 +8278,12 @@ class FoilRenderer {
     this.target[0] = x;
     this.target[1] = y;
     if (!this.frame) this.start();
+  }
+
+  /** Pushes the card down where the pointer is. Its place on the element itself is right on turned cards too. */
+  leanToPointer(event, element) {
+    const place = (at, whole) => Math.min(Math.max(at / whole, 0), 1) * 2 - 1;
+    this.leanTo(place(event.offsetX, element.offsetWidth), -place(event.offsetY, element.offsetHeight));
   }
 
   start() {
@@ -8291,10 +8342,11 @@ class FoilRenderer {
 
 const HOME = document.currentScript.src;
 const asset = (path) => new URL("assets/" + path, HOME).href;
+const buildMana = true;
 
 globalThis["Foild:viewer"] = async (element, current) => {
-  const id = element.printing.split("/").map(encodeURIComponent).join("/");
-  const [json, frames] = await Promise.all([id && cardObject(id), specialFrames()]);
+  const { printing } = element;
+  const [json, frames] = await Promise.all([printing && cardObject(printing), specialFrames()]);
   if (!current()) return;
   const card = json && foild.parseCard(json, frames, element.getAttribute("side") === "back");
   if (!card) {
