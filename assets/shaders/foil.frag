@@ -311,16 +311,14 @@ vec3 singularity(vec2 mm, vec2 slope) {
         if (along > 1.0) continue;
         float wide = (0.012 + 0.075 * size * size) * 4.0 * along * (1.0 - along) * (1.3 - 0.6 * along);
         float across = depth + 0.24 * reach * (along - 1.0) - 0.68 * fract(0.7549 * i) + 0.12;
+        // The same waves again and again on the way to the centre, seen through the cuts in the black.
+        if (depth < 0.02) across = mod(across + 0.34, 0.68) - 0.34;
         float edge = wide - abs(across), here = smoothstep(0.0, 0.006, edge);
         shift = mix(shift, hash(vec2(i, 11.0)) - 0.5, here);
         inside = mix(inside, 1.0, here);
         rim = max(rim * (1.0 - here), (1.0 - smoothstep(0.0, 0.007, abs(edge - 0.003))) * smoothstep(0.0, 0.01, wide));
         grain = mix(grain, noise(vec2(160.0 * across, 3.0 * along) + 9.0 * i), here);
     }
-    // The streaks across the hole flash in short pieces.
-    float streak = 1.0 - smoothstep(-0.06, -0.03, depth);
-    shift = mix(shift, 1.4 * (noise(vec2(0.45 * mm.x + 0.5 * mm.y, 5.0)) - 0.5), streak);
-    inside = max(inside, streak);
     float angle = turn + 4.5 * (tilt.x - tilt.y) + slope.x - slope.y + 3.0 * shift;
     float lit = inside * smoothstep(-1.3, 0.6, cos(2.0 * angle + 9.0 * shift)) * (0.75 + 0.5 * grain);
     float hue = angle / 6.28318;
