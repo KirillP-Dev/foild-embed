@@ -299,22 +299,34 @@ vec3 cosmic(vec3 ink, vec2 mm, vec2 slope) {
     return mix(lit, pearl * (0.55 + 0.45 * smoothstep(0.05, 0.60, luma(ink))) + 0.12 * lit, flash * (0.50 + 0.45 * crease));
 }
 
-// Singularity foil: the folds of surge foil, wound clockwise into the black hole of the only card with it. One rainbow runs
-// around the hole and wanders with the tilt.
+// Singularity foil: waves with pointed ends that curl clockwise into the black hole of the only card with it, laid over each
+// other. They stay in place; the tilt turns a rainbow around the hole, and each wave shows it a little shifted.
 vec3 singularity(vec2 mm, vec2 slope) {
     vec2 d = (mm - vec2(31.4, 38.1)) / (1.0 + uSize);
-    float r = length(d) + 0.5, turn = atan(d.y, d.x);
-    // Two sets of folds that wind a little differently, so the lines fork and meet again.
-    float one = turn + 4.4 * log(r), other = turn + 4.0 * log(r);
-    float folds = 0.47 * noise(4.6 * vec2(cos(one), sin(one)) + 20.0) + 0.41 * noise(4.0 * vec2(cos(other), sin(other)) + 40.0)
-                + 0.12 * noise(17.0 * vec2(cos(one), sin(one)) + 0.1 * r + 60.0);
-    float side = dot(d / r, vec2(0.30, 0.55) + vec2(-2.2, 2.6) * tilt + slope * 0.5);
-    float off = (folds - 0.5 - 0.20 * sin(2.2 * side + 5.0 * (tilt.x - tilt.y))) / 0.075, line = exp(-off * off);
-    side += 0.8 * (folds - 0.5);
-    // Hardly any green: the colours go from cyan almost straight to yellow.
-    vec3 color = 0.18 + 1.05 * rainbow(0.665 + 0.27 * clamp(side, -1.0, 0.8) + 0.14 * clamp(4.0 * side, -1.0, 1.0));
+    float depth = log(length(d) / 18.0 + 0.01), turn = atan(d.y, d.x);
+    float shift = 0.0, inside = 0.0, rim = 0.0, grain = 0.5;
+    for (float i = 0.0; i < 42.0; i++) {
+        float size = hash(vec2(i, 3.0)), reach = 1.6 + 2.2 * hash(vec2(i, 7.0));
+        float along = mod(turn - 3.5803 * i, 6.28318) / reach;
+        if (along > 1.0) continue;
+        float wide = (0.012 + 0.075 * size * size) * 4.0 * along * (1.0 - along) * (1.3 - 0.6 * along);
+        float across = depth + 0.24 * reach * (along - 1.0) - 0.68 * fract(0.7549 * i) + 0.12;
+        float edge = wide - abs(across), here = smoothstep(0.0, 0.006, edge);
+        shift = mix(shift, hash(vec2(i, 11.0)) - 0.5, here);
+        inside = mix(inside, 1.0, here);
+        rim = max(rim * (1.0 - here), (1.0 - smoothstep(0.0, 0.007, abs(edge - 0.003))) * smoothstep(0.0, 0.01, wide));
+        grain = mix(grain, noise(vec2(160.0 * across, 3.0 * along) + 9.0 * i), here);
+    }
+    // The streaks across the hole flash in short pieces.
+    float streak = 1.0 - smoothstep(-0.06, -0.03, depth);
+    shift = mix(shift, 1.4 * (noise(vec2(0.45 * mm.x + 0.5 * mm.y, 5.0)) - 0.5), streak);
+    inside = max(inside, streak);
+    float angle = turn + 4.5 * (tilt.x - tilt.y) + slope.x - slope.y + 3.0 * shift;
+    float lit = inside * smoothstep(-1.3, 0.6, cos(2.0 * angle + 9.0 * shift)) * (0.75 + 0.5 * grain);
+    float hue = angle / 6.28318;
+    vec3 color = 0.18 + 1.05 * rainbow(hue + 0.07 * sin(6.28318 * (hue - 0.67)));
     color = max(color, 0.55 * color.g);
-    return mix(vec3(0.70), color, 0.45 + 0.50 * line) * (0.62 + 0.85 * line);
+    return mix(vec3(0.70), color, 0.45 + 0.50 * max(inside, rim)) * (0.50 + 0.18 * inside + 0.80 * max(lit, 1.1 * rim));
 }
 
 // The hole and the name of that card lie under clear gloss: the lamp shows as a small, sharp spot, and the black stays black.
